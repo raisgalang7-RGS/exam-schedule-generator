@@ -68,3 +68,50 @@ func TestWriteSchedulesCSV(t *testing.T) {
 		t.Fatal("file CSV hasil tidak boleh kosong")
 	}
 }
+
+func TestReadDatasetSummary(t *testing.T) {
+	var path string
+	path = filepath.Join(t.TempDir(), "StudentsPerformance.csv")
+
+	var file *os.File
+	var err error
+	file, err = os.Create(path)
+	if err != nil {
+		t.Fatalf("gagal membuat CSV uji: %v", err)
+	}
+
+	var csvContent string
+	csvContent = "gender,race/ethnicity,parental level of education,lunch,test preparation course,math score,reading score,writing score\n"
+	csvContent += "female,group B,bachelor's degree,standard,none,80,70,90\n"
+	csvContent += "male,group C,some college,standard,completed,60,90,70\n"
+
+	var written int
+	written, err = file.WriteString(csvContent)
+	if err != nil {
+		file.Close()
+		t.Fatalf("gagal menulis CSV uji: %v", err)
+	}
+	if written == 0 {
+		file.Close()
+		t.Fatal("CSV uji tidak boleh kosong")
+	}
+	err = file.Close()
+	if err != nil {
+		t.Fatalf("gagal menutup CSV uji: %v", err)
+	}
+
+	var summary DatasetSummary
+	summary, err = ReadDatasetSummary(path)
+	if err != nil {
+		t.Fatalf("gagal membaca ringkasan dataset: %v", err)
+	}
+	if summary.Rows != 2 {
+		t.Fatalf("diharapkan 2 baris data, diperoleh %d", summary.Rows)
+	}
+	if summary.MathAverage != 70 || summary.ReadingAverage != 80 || summary.WritingAverage != 80 {
+		t.Fatalf("rata-rata skor tidak sesuai: %+v", summary)
+	}
+	if len(summary.Subjects) != 3 || summary.Subjects[0] != "Math" {
+		t.Fatalf("mata pelajaran dari dataset tidak sesuai: %v", summary.Subjects)
+	}
+}
