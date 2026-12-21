@@ -75,6 +75,15 @@ func main() {
 		fmt.Printf("%d. %s | %s\n", index+1, scheduler.FormatSchedule(schedules[index]), status)
 	}
 
+
+	var exportErr error
+	exportErr = scheduler.WriteSchedulesCSV(*outputPath, schedules)
+	if exportErr != nil {
+		fmt.Fprintf(os.Stderr, "Gagal menyimpan hasil CSV: %v\\n", exportErr)
+	} else {
+		fmt.Printf("\\nHasil jadwal berhasil disimpan ke: %s\\n", *outputPath)
+	}
+
 	fmt.Println("\n=== RINGKASAN DATASET ===")
 	var summary scheduler.DatasetSummary
 	var err error
