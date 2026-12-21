@@ -13,11 +13,13 @@ func main() {
 	var subjectsInput *string
 	var slotsInput *string
 	var combinationSize *int
+	var outputPath *string
 
 	datasetPath = flag.String("dataset", "dataset/StudentsPerformance.csv", "Path to the Kaggle CSV dataset")
 	subjectsInput = flag.String("subjects", "Math,Reading,Writing", "Comma-separated exam subjects")
 	slotsInput = flag.String("slots", "Monday-08:00,Monday-10:00,Monday-13:00", "Comma-separated available time slots")
 	combinationSize = flag.Int("r", 2, "Number of subjects selected in each combination")
+	outputPath = flag.String("output", "results/hasil_jadwal.csv", "Path to save generated schedules as CSV")
 	flag.Parse()
 
 	var subjects []string
