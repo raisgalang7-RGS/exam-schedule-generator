@@ -1,6 +1,10 @@
 package scheduler
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 func TestGeneratePermutations(t *testing.T) {
 	var items []string
@@ -35,5 +39,32 @@ func TestFindConflicts(t *testing.T) {
 	conflicts = FindConflicts(schedule)
 	if len(conflicts) != 1 || conflicts[0] != "Monday-08:00" {
 		t.Fatalf("slot bentrok tidak terdeteksi dengan benar: %v", conflicts)
+	}
+}
+
+func TestWriteSchedulesCSV(t *testing.T) {
+	var schedules [][]ExamAssignment
+	schedules = [][]ExamAssignment{
+		{
+			{Subject: "Math", Slot: "Monday-08:00"},
+			{Subject: "Reading", Slot: "Monday-10:00"},
+		},
+	}
+
+	var path string
+	path = filepath.Join(t.TempDir(), "schedule.csv")
+	var err error
+	err = WriteSchedulesCSV(path, schedules)
+	if err != nil {
+		t.Fatalf("gagal menulis CSV: %v", err)
+	}
+
+	var content []byte
+	content, err = os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("gagal membaca file CSV hasil: %v", err)
+	}
+	if len(content) == 0 {
+		t.Fatal("file CSV hasil tidak boleh kosong")
 	}
 }
