@@ -16,15 +16,28 @@ func main() {
 	var outputPath *string
 
 	datasetPath = flag.String("dataset", "dataset/StudentsPerformance.csv", "Path to the Kaggle CSV dataset")
-	subjectsInput = flag.String("subjects", "Math,Reading,Writing", "Comma-separated exam subjects")
+	subjectsInput = flag.String("subjects", "", "Comma-separated exam subjects; default uses dataset score columns")
 	slotsInput = flag.String("slots", "Monday-08:00,Monday-10:00,Monday-13:00", "Comma-separated available time slots")
 	combinationSize = flag.Int("r", 2, "Number of subjects selected in each combination")
 	outputPath = flag.String("output", "results/hasil_jadwal.csv", "Path to save generated schedules as CSV")
 	flag.Parse()
 
+	var summary scheduler.DatasetSummary
+	var datasetErr error
+	summary, datasetErr = scheduler.ReadDatasetSummary(*datasetPath)
+
 	var subjects []string
+	if len(scheduler.SplitCSV(*subjectsInput)) == 0 {
+		if datasetErr == nil {
+			subjects = summary.Subjects
+		} else {
+			subjects = []string{"Math", "Reading", "Writing"}
+		}
+	} else {
+		subjects = scheduler.SplitCSV(*subjectsInput)
+	}
+
 	var slots []string
-	subjects = scheduler.SplitCSV(*subjectsInput)
 	slots = scheduler.SplitCSV(*slotsInput)
 
 	if len(subjects) == 0 {
@@ -75,7 +88,6 @@ func main() {
 		fmt.Printf("%d. %s | %s\n", index+1, scheduler.FormatSchedule(schedules[index]), status)
 	}
 
-
 	var exportErr error
 	exportErr = scheduler.WriteSchedulesCSV(*outputPath, schedules)
 	if exportErr != nil {
@@ -85,11 +97,8 @@ func main() {
 	}
 
 	fmt.Println("\n=== RINGKASAN DATASET ===")
-	var summary scheduler.DatasetSummary
-	var err error
-	summary, err = scheduler.ReadDatasetSummary(*datasetPath)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Dataset belum tersedia atau gagal dibaca: %v\n", err)
+	if datasetErr != nil {
+		fmt.Fprintf(os.Stderr, "Dataset belum tersedia atau gagal dibaca: %v\n", datasetErr)
 		fmt.Fprintln(os.Stderr, "Unduh CSV dari Kaggle dan letakkan di dataset/StudentsPerformance.csv.")
 		return
 	}
