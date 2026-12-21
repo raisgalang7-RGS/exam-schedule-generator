@@ -46,7 +46,7 @@ go run ./src -subjects="Math,Reading,Writing" -slots="Monday-08:00,Monday-10:00"
 
 Parameter:
 - `-dataset`: lokasi file CSV.
-- `-subjects`: daftar nama mata pelajaran dipisahkan koma.
+- `-subjects`: daftar nama mata pelajaran dipisahkan koma (default diambil dari dataset).
 - `-slots`: daftar slot waktu dipisahkan koma.
 - `-r`: jumlah elemen yang dipilih pada kombinasi (default 2).
 - `-output`: lokasi file CSV hasil simulasi (default `results/hasil_jadwal.csv`).
