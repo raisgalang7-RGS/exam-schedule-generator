@@ -35,7 +35,7 @@ go run ./src
 Contoh dengan tiga mata pelajaran dan tiga slot:
 
 ```bash
-go run ./src -subjects="Math,Reading,Writing" -slots="Monday-08:00,Monday-10:00,Monday-13:00" -r=2
+go run ./src -subjects="Math,Reading,Writing" -slots="Monday-08:00,Monday-10:00,Monday-13:00" -r=2 -output="results/hasil_jadwal.csv"
 ```
 
 Contoh simulasi bentrok dengan dua slot untuk tiga mata pelajaran:
@@ -49,6 +49,7 @@ Parameter:
 - `-subjects`: daftar nama mata pelajaran dipisahkan koma.
 - `-slots`: daftar slot waktu dipisahkan koma.
 - `-r`: jumlah elemen yang dipilih pada kombinasi (default 2).
+- `-output`: lokasi file CSV hasil simulasi (default `results/hasil_jadwal.csv`).
 
 Jika CSV belum tersedia, program tetap menampilkan hasil permutasi, kombinasi, dan pemeriksaan slot, lalu memberi informasi bahwa ringkasan dataset belum dapat dibaca.
 
@@ -58,7 +59,7 @@ Jika CSV belum tersedia, program tetap menampilkan hasil permutasi, kombinasi, d
 go test ./...
 ```
 
-Workflow GitHub Actions menjalankan unit test setiap ada push atau pull request.
+Workflow GitHub Actions menjalankan unit test setiap ada push atau pull request. Hasil simulasi juga ditulis ke file `results/hasil_jadwal.csv` dengan kolom nomor jadwal, mata pelajaran, slot waktu, dan status bentrok.
 
 ## Algoritma
 
@@ -91,6 +92,7 @@ src/
     dataset.go
     helpers.go
     scheduler_test.go
+    export.go
 .github/
   workflows/
     go.yml
