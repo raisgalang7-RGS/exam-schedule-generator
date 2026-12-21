@@ -13,6 +13,7 @@ import (
 type DatasetSummary struct {
 	Rows           int
 	Columns        []string
+	Subjects       []string
 	MathAverage    float64
 	ReadingAverage float64
 	WritingAverage float64
@@ -60,6 +61,7 @@ func ReadDatasetSummary(path string) (DatasetSummary, error) {
 
 	var summary DatasetSummary
 	summary.Columns = header
+	summary.Subjects = []string{"Math", "Reading", "Writing"}
 	var mathTotal float64
 	var readingTotal float64
 	var writingTotal float64
