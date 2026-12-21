@@ -1,6 +1,6 @@
 # Exam Schedule Generator
 
-Proyek Tugas Besar untuk mata kuliah Algoritma dan Pemrograman: implementasi algoritma permutasi dan kombinasi untuk simulasi penyusunan jadwal ujian menggunakan Go (Golang).
+Proyek Tugas Besar: implementasi algoritma permutasi dan kombinasi untuk simulasi penyusunan jadwal ujian menggunakan Go (Golang).
 
 ## Anggota kelompok
 
