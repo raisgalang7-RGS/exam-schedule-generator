@@ -79,9 +79,9 @@ func main() {
 	var exportErr error
 	exportErr = scheduler.WriteSchedulesCSV(*outputPath, schedules)
 	if exportErr != nil {
-		fmt.Fprintf(os.Stderr, "Gagal menyimpan hasil CSV: %v\\n", exportErr)
+		fmt.Fprintf(os.Stderr, "Gagal menyimpan hasil CSV: %v\n", exportErr)
 	} else {
-		fmt.Printf("\\nHasil jadwal berhasil disimpan ke: %s\\n", *outputPath)
+		fmt.Printf("\nHasil jadwal berhasil disimpan ke: %s\n", *outputPath)
 	}
 
 	fmt.Println("\n=== RINGKASAN DATASET ===")
