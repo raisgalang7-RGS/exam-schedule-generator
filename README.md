@@ -1,34 +1,56 @@
 # Exam Schedule Generator
 
-Proyek Tugas Besar: implementasi permutasi dan kombinasi untuk simulasi penyusunan jadwal ujian menggunakan Go (Golang).
+Proyek Tugas Besar untuk mata kuliah Algoritma dan Pemrograman: implementasi algoritma permutasi dan kombinasi untuk simulasi penyusunan jadwal ujian menggunakan Go (Golang).
+
+## Anggota kelompok
+
+- Rais Galang Saputra
+- Muhammad Hafizh Zuhdi
+- Thoriq Rahita
 
 ## Dataset
 
-Dataset yang digunakan adalah [Students Performance in Exams (Kaggle)](https://www.kaggle.com/datasets/spscientist/students-performance-in-exams).
+Sumber data: [Students Performance in Exams — Kaggle](https://www.kaggle.com/datasets/spscientist/students-performance-in-exams).
 
-Unduh file CSV dari Kaggle dan simpan sebagai:
+Dataset berisi 1.000 catatan siswa dan 8 atribut, yaitu gender, race/ethnicity, parental level of education, lunch, test preparation course, math score, reading score, dan writing score.
+
+Unduh file CSV dari Kaggle dan simpan dengan nama:
 
 ```text
 dataset/StudentsPerformance.csv
 ```
 
-Dataset berisi informasi demografis dan skor Math, Reading, serta Writing. Dataset **tidak** memuat jadwal kuliah, pendaftaran mata kuliah, atau konflik ujian aktual. Karena itu, proyek ini menggunakan tiga mata pelajaran tersebut sebagai objek simulasi dan tidak mengklaim hasilnya sebagai jadwal akademik asli.
+**Batas interpretasi:** dataset ini berisi skor pada tiga mata pelajaran, bukan jadwal ujian atau tabel registrasi mata kuliah. Baris data menunjukkan siswa memiliki skor pada Math, Reading, dan Writing sehingga ketiga mata pelajaran dipakai sebagai objek simulasi. Slot dan aturan jadwal merupakan input simulasi, bukan jadwal aktual dari sumber data.
+
+CSV tidak disertakan pada commit awal. Metadata lisensi Kaggle perlu diperiksa langsung sebelum file dataset didistribusikan ulang. Repository mencantumkan tautan sumber aslinya.
 
 ## Menjalankan program
 
-Pastikan Go sudah terpasang. Dari direktori utama proyek:
+Pastikan Go versi 1.22 atau lebih baru sudah terpasang. Jalankan dari direktori utama:
 
 ```bash
 go run ./src
 ```
 
-Contoh dengan argumen:
+Contoh dengan tiga mata pelajaran dan tiga slot:
 
 ```bash
-go run ./src -subjects="Math,Reading,Writing" -slots="Monday-08:00,Monday-10:00,Monday-13:00"
+go run ./src -subjects="Math,Reading,Writing" -slots="Monday-08:00,Monday-10:00,Monday-13:00" -r=2
 ```
 
-Jika CSV belum disimpan di folder dataset, program tetap menampilkan hasil algoritma dan memberi informasi bahwa ringkasan dataset tidak tersedia.
+Contoh simulasi bentrok dengan dua slot untuk tiga mata pelajaran:
+
+```bash
+go run ./src -subjects="Math,Reading,Writing" -slots="Monday-08:00,Monday-10:00" -r=2
+```
+
+Parameter:
+- `-dataset`: lokasi file CSV.
+- `-subjects`: daftar nama mata pelajaran dipisahkan koma.
+- `-slots`: daftar slot waktu dipisahkan koma.
+- `-r`: jumlah elemen yang dipilih pada kombinasi (default 2).
+
+Jika CSV belum tersedia, program tetap menampilkan hasil permutasi, kombinasi, dan pemeriksaan slot, lalu memberi informasi bahwa ringkasan dataset belum dapat dibaca.
 
 ## Pengujian
 
@@ -36,21 +58,30 @@ Jika CSV belum disimpan di folder dataset, program tetap menampilkan hasil algor
 go test ./...
 ```
 
+Workflow GitHub Actions menjalankan unit test setiap ada push atau pull request.
+
 ## Algoritma
 
-- Permutasi: menghasilkan seluruh urutan berbeda dari n mata pelajaran. Ada n! keluaran. Kompleksitas waktu implementasi adalah O(n × n!) karena setiap hasil disalin dengan panjang n.
-- Kombinasi: memilih r elemen dari n elemen tanpa memperhatikan urutan. Jumlah hasilnya C(n,r) = n! / (r!(n-r)!).
-- Pemeriksaan konflik: menghitung penggunaan setiap slot dan menandai slot yang dipakai lebih dari satu mata pelajaran.
+1. **Permutasi:** menghasilkan seluruh urutan berbeda dari n mata pelajaran. Banyak hasil adalah n!. Implementasi yang menyalin setiap susunan mempunyai kompleksitas waktu O(n × n!).
+2. **Kombinasi:** memilih r elemen dari n elemen tanpa memperhatikan urutan. Banyak hasil adalah C(n,r) = n! / (r!(n-r)!).
+3. **Pemeriksaan konflik:** menandai slot waktu yang dipakai lebih dari satu mata pelajaran.
 
 ## Batasan model awal
 
-Alokasi slot pada versi awal adalah simulasi berurutan dan mengulang slot bila jumlah mata pelajaran melebihi jumlah slot. Versi ini berfungsi untuk mendemonstrasikan pemeriksaan konflik, bukan mencari jadwal optimal. Model konflik akademik yang sesungguhnya membutuhkan data peserta/registrasi mata kuliah dan aturan kapasitas/waktu.
+Alokasi slot dilakukan secara berurutan dan mengulang slot jika jumlah mata pelajaran melebihi jumlah slot. Model ini mendemonstrasikan cara mendeteksi bentrok pada input simulasi, bukan mencari jadwal akademik optimal. Jadwal kampus yang realistis memerlukan data mahasiswa yang mengambil setiap mata kuliah, durasi ujian, kapasitas ruang, dan aturan institusi.
 
-## Struktur
+## Struktur repository
 
 ```text
 dataset/
+  README.md
 docs/
+  analisis-kompleksitas.md
+  metodologi.md
+  laporan-tubes-outline.md
+  pembagian-tugas.md
+results/
+  README.md
 src/
   main.go
   scheduler/
@@ -60,7 +91,9 @@ src/
     dataset.go
     helpers.go
     scheduler_test.go
-results/
+.github/
+  workflows/
+    go.yml
 go.mod
 README.md
 ```
